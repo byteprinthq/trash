@@ -2,6 +2,8 @@
 
 Files deleted in the panel wait in a trash for a while and can be brought back.
 
+Made by [Zrzur](https://zrzur.com), part of [Byteprint](https://github.com/byteprinthq): extensions and a new look for Pterodactyl v2.
+
 ![The trash of a server](art/page.webp)
 
 ## What you get
@@ -185,11 +187,14 @@ With nothing left in any trash, the table goes with the extension.
 
 Tests: `php tests/place.php` needs nothing. `tests/panel.php` runs inside a test panel with a real node and makes a server of its own; its first lines say how. Not on a panel people use: it runs the cleaner with tiny limits, and stops at once when a server has something in its trash.
 
-By Zrzur.
+## Made by Zrzur
+
+This is part of [Byteprint](https://github.com/byteprinthq), a volunteer project by [Zrzur](https://zrzur.com), the open-source group chat for friends and communities.
+Questions and wishes: the issues here, or the [Zrzur server](https://zrzur.cc/zrzur).
 
 ## Licence
 
-[PolyForm Perimeter 1.0.0](LICENSE). Copyright (c) 2026 Zrzur. In plain words (the licence itself is what counts):
+[PolyForm Perimeter 1.0.0](LICENSE). Copyright (c) 2026 [Zrzur](https://zrzur.com). In plain words (the licence itself is what counts):
 
 - You may use it for free, also on a panel you earn money with.
 - You may read the code, change it for yourself, and send changes back.
