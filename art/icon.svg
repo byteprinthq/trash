@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- A sheet of paper climbs out of the bin again. -->
-  <g transform="rotate(11 256 160)">
-    <path fill="#f2a65a" d="M148 58a32 32 0 0 1 32-32h108l80 80v230H148z"/>
-    <path fill="#c9743a" d="M288 26l80 80h-54a26 26 0 0 1-26-26z"/>
-    <path fill="none" stroke="#c9743a" stroke-width="24" stroke-linecap="round" d="M196 118h44M196 170h112"/>
-  </g>
-  <path fill="#2b8a87" d="M52 244a30 30 0 0 1 30-30h348a30 30 0 0 1 30 30v14a30 30 0 0 1-30 30h-6l-21 158a48 48 0 0 1-48 42H157a48 48 0 0 1-48-42L88 288h-6a30 30 0 0 1-30-30z"/>
-  <path fill="none" stroke="#fdf3e3" stroke-width="32" stroke-linecap="round" d="M200 338l8 92M312 338l-8 92"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none"><path d="M22 46H106L99 105a13 13 0 0 1-13 12H42a13 13 0 0 1-13-12Z" fill="#8E87E0"/><path d="M46 26V20a10 10 0 0 1 10-10H72a10 10 0 0 1 10 10V26" stroke="#F2AB62" stroke-width="9"/><rect x="10" y="22" width="108" height="17" rx="8.5" fill="#F2AB62"/><path d="M48 62L51 98M80 62L77 98" stroke="#EAE6FC" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
