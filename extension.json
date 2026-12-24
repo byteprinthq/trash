@@ -1,0 +1,21 @@
+{
+  "id": "trash",
+  "name": "Trash",
+  "version": "1.0.0",
+  "author": "Zrzur",
+  "license": "PolyForm-Perimeter-1.0.0",
+  "icon": "art/icon.png",
+  "description": "Deleted files wait in a trash and can be brought back.",
+  "provider": "Trash\\TrashProvider",
+  "autoload": { "Trash\\": "php/" },
+  "requires": { "panel": "^2.0", "php": "^8.3", "sdk": "^2.0" },
+  "ui": {
+    "entry": "dist/client.js",
+    "mode": "native",
+    "prefix": "trash",
+    "views": ["server.files.manager.toolbar"],
+    "screens": [
+      { "id": "main", "area": "server", "path": "trash", "permission": ["ext.trash.view"], "when": { "runtime": true }, "nav": { "label": "Trash", "icon": "trash-2", "order": 50 } }
+    ]
+  }
+}

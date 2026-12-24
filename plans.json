@@ -1,0 +1,23 @@
+{
+    "version": 1,
+    "games": "all",
+    "closing": "stays",
+    "limits": {
+        "days": {
+            "type": "number",
+            "min": 0,
+            "max": 3650,
+            "default": 0,
+            "unit": "",
+            "none": 0
+        },
+        "size": {
+            "type": "number",
+            "min": 0,
+            "max": 10000000,
+            "default": 0,
+            "unit": "MB",
+            "none": 0
+        }
+    }
+}

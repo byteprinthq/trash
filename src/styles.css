@@ -1,0 +1,185 @@
+/* Your classes start with trash: so they never touch the panel's. The colours are the panel's, so every theme fits. */
+@import 'tailwindcss/theme.css' layer(theme) prefix(trash);
+@import 'tailwindcss/utilities.css' layer(utilities) prefix(trash);
+@import '@pterodactyl/sdk/theme.css';
+@source './**/*.{ts,tsx}';
+
+.trash-bar {
+    display: flex;
+    gap: 2px;
+    height: 8px;
+    overflow: hidden;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--muted-foreground) 25%, transparent);
+}
+.trash-bar span {
+    min-width: 4px;
+    border-radius: 4px;
+    transition: opacity 160ms ease-out;
+}
+.trash-bar-own,
+.trash-dot-own {
+    background: var(--primary);
+}
+.trash-bar-other,
+.trash-dot-other {
+    background: var(--muted-foreground);
+}
+.trash-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+}
+.trash-dot-free {
+    background: color-mix(in srgb, var(--muted-foreground) 25%, transparent);
+}
+.trash-row {
+    position: relative;
+    transition: background-color 140ms ease-out;
+}
+/* Chosen: an edge in the accent colour on the side where the line begins. */
+.trash-row::before {
+    content: '';
+    position: absolute;
+    inset-block: 6px;
+    inset-inline-start: 0;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--primary);
+    opacity: 0;
+    transform: scaleY(0.4);
+    transition: opacity 140ms ease-out, transform 140ms ease-out;
+}
+.trash-row[data-picked]::before {
+    opacity: 1;
+    transform: none;
+}
+/* The box is small, the place to hit it is not. */
+.trash-row [role='checkbox'] {
+    position: relative;
+}
+.trash-row [role='checkbox']::after {
+    content: '';
+    position: absolute;
+    inset: -12px;
+}
+.trash-list[aria-busy='true'] ul {
+    opacity: 0.6;
+}
+.trash-list ul {
+    transition: opacity 140ms ease-out;
+}
+.trash-look pre {
+    max-height: min(60vh, 480px);
+    overflow: auto;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: start;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.trash-rise {
+    animation: trash-rise 180ms ease-out;
+}
+.trash-pop {
+    animation: trash-pop 180ms ease-out;
+}
+@keyframes trash-rise {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+@keyframes trash-pop {
+    from {
+        opacity: 0.3;
+        transform: translateY(-3px);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .trash-rise,
+    .trash-pop {
+        animation: none;
+    }
+    .trash-row,
+    .trash-row::before,
+    .trash-list ul,
+    .trash-bar span {
+        transition: none;
+    }
+}
+
+.trash-page button,
+.trash-page a,
+.trash-open,
+.trash-empty-all,
+.trash-past {
+    text-transform: none;
+    letter-spacing: normal;
+}
+/* The panel's toolbar and what extensions add to it, one below the other. Our entry moves up beside the buttons when it fits. */
+.trash-line {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 16px;
+}
+.trash-line > * {
+    flex: 1 1 100%;
+    min-width: 0;
+}
+.trash-line > :first-child {
+    order: -2;
+}
+.trash-line > .trash-entry {
+    order: -1;
+}
+@media (min-width: 768px) {
+    .trash-line > :first-child {
+        flex: 1 1 auto;
+    }
+    .trash-line > .trash-entry {
+        flex: 0 0 auto;
+        margin-inline-start: auto;
+    }
+}
+/* A button that is only its sign, without a box around it. */
+.trash-plain {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    transition: color 140ms ease-out, transform 140ms ease-out;
+}
+.trash-plain:hover {
+    color: var(--foreground);
+}
+.trash-remove:hover {
+    color: var(--destructive);
+}
+.trash-plain:active {
+    transform: scale(0.92);
+}
+.trash-plain:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+.trash-plain:focus-visible,
+.trash-name:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .trash-plain {
+        transition: none;
+    }
+    .trash-plain:active {
+        transform: none;
+    }
+}

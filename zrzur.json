@@ -1,0 +1,4 @@
+{ "version": 1,
+  "kinds": [
+    { "id": "removing_soon", "group": "servers", "for": ["person"], "on": false, "mail": false }
+  ] }

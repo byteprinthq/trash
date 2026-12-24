@@ -1,0 +1,11 @@
+# Changelog
+
+## 1.0.0
+
+- With Zrzur Bot: an optional word before deleted things are gone for good
+- With Plans: open or closed per egg, days and room of the trash
+- First version: a trash for deleted files, with undo, a page per server, limits and cleaning
+- The folder of the trash is closed to the file manager by path, for everybody
+- Opening the page changes nothing; the scheduler keeps the list and the folder together
+- Plural forms in every language
+- What was deleted a moment ago is never taken for older, whatever time zone the panel is set to
