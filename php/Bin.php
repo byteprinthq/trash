@@ -506,7 +506,7 @@ final class Bin
     {
         /** @var Lock $lock */
         $lock = Cache::lock("trash:$server->id", 150);
-        abort_unless($lock->get() || rescue(fn (): bool => (bool) $lock->block(8), false, false), 409, (string) trans('ext-trash::ui.busy'));
+        abort_unless($lock->get() || rescue(fn (): bool => (bool) $lock->block(8), false, false), 409, (string) trans('ext-trash::ui.busy', [], request()->user()?->language));
         try {
             return $work();
         } finally {

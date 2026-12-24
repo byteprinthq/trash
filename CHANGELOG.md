@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Refusals from the server are in the language of the person, not always in English
+
 ## 1.0.0
 
 - With Zrzur Bot: an optional word before deleted things are gone for good

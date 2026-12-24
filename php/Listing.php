@@ -29,7 +29,7 @@ final class Listing
         $body = trim($response->body());
         // A quote inside a name is escaped, so this counts the entries and nothing else.
         if (strlen($body) > self::LARGEST || substr_count($body, '"name":') > self::MOST) {
-            abort(409, (string) trans('ext-trash::ui.folder_full'));
+            abort(409, (string) trans('ext-trash::ui.folder_full', [], request()->user()?->language));
         }
         $no = fn (): DaemonConnectionException => new DaemonConnectionException(new UnexpectedValueException('Wings did not return a list of files.'), response: $response);
         $end = strlen($body) - 1;

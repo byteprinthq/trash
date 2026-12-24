@@ -33,7 +33,7 @@ final class Door
 
     public static function check(?string ...$parts): void
     {
-        abort_if(Place::inTrash(Place::clean(...array_map(strval(...), $parts))), 403, (string) trans('ext-trash::ui.closed'));
+        abort_if(Place::inTrash(Place::clean(...array_map(strval(...), $parts))), 403, (string) trans('ext-trash::ui.closed', [], request()->user()?->language));
     }
 
     /** A download is a signed address, which the panel makes without asking any of the classes here. */

@@ -90,16 +90,16 @@ final readonly class TrashController
     {
         $this->may($request, $server, 'ext.trash.view', 'file.read', 'file.read-content');
         $item = $this->items($server)->findOrFail($item);
-        abort_if($item->directory, 422, (string) trans('ext-trash::ui.no_preview'));
-        abort_if($item->size > self::TEXT, 422, (string) trans('ext-trash::ui.too_big'));
+        abort_if($item->directory, 422, (string) trans('ext-trash::ui.no_preview', [], request()->user()?->language));
+        abort_if($item->size > self::TEXT, 422, (string) trans('ext-trash::ui.too_big', [], request()->user()?->language));
         try {
             $text = $item->size === 0 ? '' : Daemon::server($server)->files()->getContent('/'.$item->place(), self::TEXT);
         } catch (DaemonConnectionException $problem) {
-            abort_if($problem->getStatusCode() !== 504 && ! $this->bin->has($server, $item), 404, (string) trans('ext-trash::ui.why_gone'));
+            abort_if($problem->getStatusCode() !== 504 && ! $this->bin->has($server, $item), 404, (string) trans('ext-trash::ui.why_gone', [], request()->user()?->language));
             throw $problem;
         }
-        abort_if(strlen($text) > self::TEXT, 422, (string) trans('ext-trash::ui.too_big'));
-        abort_if(str_contains($text, "\0") || ! mb_check_encoding($text, 'UTF-8'), 422, (string) trans('ext-trash::ui.no_preview'));
+        abort_if(strlen($text) > self::TEXT, 422, (string) trans('ext-trash::ui.too_big', [], request()->user()?->language));
+        abort_if(str_contains($text, "\0") || ! mb_check_encoding($text, 'UTF-8'), 422, (string) trans('ext-trash::ui.no_preview', [], request()->user()?->language));
 
         return new JsonResponse(['text' => $text]);
     }
@@ -120,7 +120,7 @@ final readonly class TrashController
         if (! $own) {
             $this->may($request, $server, 'ext.trash.restore', 'file.update', 'file.create');
         }
-        abort_if($items->isEmpty(), 404, (string) trans('ext-trash::ui.why_gone'));
+        abort_if($items->isEmpty(), 404, (string) trans('ext-trash::ui.why_gone', [], request()->user()?->language));
         $exists = $asked['exists'] ?? 'ask';
         if ($exists === 'replace') {
             $this->may($request, $server, 'file.delete');

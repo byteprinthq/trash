@@ -30,7 +30,7 @@ final readonly class DeletesIntoTrash implements DeletesFiles
         $user = Auth::user();
         if ($inside !== []) {
             // What lies in the trash can only be deleted for good, and that is a right of its own.
-            abort_if($user !== null && ! $user->can('ext.trash.purge', $server), 403, (string) trans('ext-trash::ui.no_purge'));
+            abort_if($user !== null && ! $user->can('ext.trash.purge', $server), 403, (string) trans('ext-trash::ui.no_purge', [], request()->user()?->language));
             $for_good = [...$for_good, ...$inside];
         }
         if ($keep !== []) {
