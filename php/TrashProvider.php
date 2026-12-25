@@ -39,7 +39,10 @@ final class TrashProvider extends ExtensionProvider
             'restore' => (string) trans('ext-trash::settings.right_restore'),
             'purge' => (string) trans('ext-trash::settings.right_purge'),
         ]);
-        $this->registerApiRoutes();
+        // Only for our own addresses: routes nobody asks for make every page of the panel slower.
+        if (OwnRoutes::needed($this->id())) {
+            $this->registerApiRoutes();
+        }
         // The panel takes away the files and the settings. Tables are ours to take, while the migrations are still here. What lies on a
         // server must not be forgotten with them: the owner is told first, with the one command.
         Event::listen(ExtensionRemoving::class, function (ExtensionRemoving $event): void {
@@ -50,7 +53,7 @@ final class TrashProvider extends ExtensionProvider
             rescue(fn () => $this->app->make('migrator')->reset([$this->extensionPath('database', 'migrations')]));
         });
         $this->registerCommands([CleanCommand::class, BringBackCommand::class]);
-        $this->registerSchedule(fn (Schedule $schedule) => $schedule->command('trash:clean')->everyTenMinutes()->withoutOverlapping(10)->runInBackground());
+        $this->registerSchedule(fn (Schedule $schedule) => $schedule->command('trash:clean')->everyTenMinutes()->when(CleanCommand::waits(...))->withoutOverlapping(10)->runInBackground());
 
         $this->wrapAction(DeletesFiles::class, fn (DeletesFiles $inner): DeletesFiles => new DeletesIntoTrash($inner, $this->app->make(Bin::class), $this->app->make(Choice::class)));
         foreach (Door::ACTIONS as $action => $closed) {
@@ -61,6 +64,10 @@ final class TrashProvider extends ExtensionProvider
 
         // Whoever deleted something learns where it went: the page offers to undo it, a script can do the same.
         Event::listen(RequestHandled::class, function (RequestHandled $event): void {
+            // Nothing was deleted. Also the request that removes this extension, when the class is gone already.
+            if (! $this->app->resolved(Choice::class)) {
+                return;
+            }
             $choice = $this->app->make(Choice::class);
             if ($choice->kept > 0 && $event->response->isSuccessful()) {
                 $event->response->headers->set('X-Trash-Kept', (string) $choice->kept);

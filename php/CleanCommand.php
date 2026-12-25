@@ -9,6 +9,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 use Pterodactyl\Exceptions\Http\Connection\DaemonConnectionException;
 use Pterodactyl\Models\Server;
+use Throwable;
 
 final class CleanCommand extends Command
 {
@@ -20,6 +21,17 @@ final class CleanCommand extends Command
 
     /** @var array<int, true> nodes that do not answer */
     private array $away = [];
+
+    /** Asked by the scheduler before it starts anything. With every trash empty it is enough to compare the folders once an hour. */
+    public static function waits(): bool
+    {
+        try {
+            return Item::query()->exists() || (now()->minute === 0 && Server::query()->exists());
+        } catch (Throwable) {
+            // The tables are not there yet, or not any more.
+            return false;
+        }
+    }
 
     public function handle(Bin $bin): int
     {

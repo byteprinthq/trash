@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2
+
+- Every page of the panel starts faster: the addresses of Trash are only read when somebody asks for them
+- Tidying up only starts a program when there is something to tidy
+- Removing Trash on the page of the panel no longer ends in an error message although it worked
+
 ## 1.0.1
 
 - Refusals from the server are in the language of the person, not always in English
