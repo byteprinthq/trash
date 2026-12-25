@@ -29,6 +29,7 @@ return [
     'selected' => 'المحدد: :count',
     'clear' => 'إلغاء التحديد',
     'from' => 'من :folder',
+    'from_top' => 'من المجلد الرئيسي',
     'deleted' => 'حُذف :when',
     'deleted_by' => 'حُذف :when بواسطة :name',
     'goes' => 'يُحذف نهائيًا :when',

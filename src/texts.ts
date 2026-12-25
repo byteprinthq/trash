@@ -12,3 +12,6 @@ const form = (texts: Texts, key: string, count: string | number | undefined, loc
 /** One text with its values put in; empty as long as nothing is loaded. */
 export const fill = (texts: Texts | undefined, key: string, values: Record<string, string | number> = {}, locale = 'en'): string =>
     texts ? (texts[form(texts, key, values.count, locale)] ?? key).replace(/\{\{([\w.-]+)\}\}/g, (all, name: string) => (name in values ? String(values[name]) : all)) : '';
+
+/** Something of another writing inside a sentence, a size or a path: it keeps its own order, also from right to left. */
+export const apart = (text: string): string => `\u2068${text}\u2069`;

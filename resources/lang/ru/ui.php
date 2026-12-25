@@ -28,6 +28,7 @@ return [
     'selected' => 'Выбрано: :count',
     'clear' => 'Снять выбор',
     'from' => 'Из :folder',
+    'from_top' => 'Из главной папки',
     'deleted' => 'Удалено :when',
     'deleted_by' => 'Удалено :when пользователем :name',
     'goes' => 'Исчезнет :when',

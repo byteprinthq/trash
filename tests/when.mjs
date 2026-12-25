@@ -22,3 +22,13 @@ assert.deepEqual([1, 2, 3, 14, 100].map((count) => fill(days, 'a', { count }, 'a
 assert.deepEqual([1, 21, 22, 25].map((count) => fill(days, 'a', { count }, 'ru')), ['one', 'one', '22 few', 'many']);
 assert.equal(fill(days, 'a', { count: 5 }, 'en'), 'x');
 console.log('texts: fine');
+
+// What lay in the main folder is not "from /", and a size inside a sentence keeps its own order from right to left.
+const { apart } = await import('../src/texts.ts');
+const { readFileSync } = await import('node:fs');
+const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+assert.equal(apart('500 MiB'), '\u2068500 MiB\u2069');
+for (const locale of ['ar', 'de', 'en', 'es', 'fr', 'ru', 'zh-Hans']) assert.match(read(`resources/lang/${locale}/ui.php`), /'from_top' => '/, locale);
+assert.match(read('src/Page.tsx'), /thing\.folder === '\/' \? t\('from_top'\)/);
+for (const file of ['src/Page.tsx', 'src/Files.tsx']) assert.doesNotMatch(read(file), /size: bytesToString\(/, file);
+console.log('words: fine');

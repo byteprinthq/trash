@@ -30,6 +30,7 @@ import { address, parts, refresh, useList, why, type List, type Sort, type Thing
 import { EmptyButton, useDisk } from './Files';
 import { Names, useBack, useLast } from './useBack';
 import { exactly, when } from './when';
+import { apart } from './texts';
 import { useWords } from './words';
 
 /** What is chosen, on this page and on others, and whether the reader deleted it: one's own things come back with fewer rights. */
@@ -267,7 +268,7 @@ function Use({ uuid, limit, list }: { uuid: string; limit: number; list: List })
             <div className='trash:flex trash:flex-col trash:gap-3 trash:text-sm'>
                 {full && list.size > 0 && (
                     <p className='trash-use-full'>
-                        <strong>{t('full')}</strong> {t('full_text', { size: bytesToString(list.size) })}
+                        <strong>{t('full')}</strong> {t('full_text', { size: apart(bytesToString(list.size)) })}
                     </p>
                 )}
                 {all > 0 && used !== null && (
@@ -281,14 +282,14 @@ function Use({ uuid, limit, list }: { uuid: string; limit: number; list: List })
                         <div key={dot} className='trash:flex trash:items-center trash:gap-2'>
                             <span className={`trash-dot ${dot}`} aria-hidden />
                             <dt className='trash:text-muted-foreground'>{name}</dt>
-                            <dd className='trash:tabular-nums' dir='ltr'>
+                            <dd className='trash:tabular-nums' dir='auto'>
                                 {bytesToString(bytes)}
                             </dd>
                         </div>
                     ))}
                 </dl>
                 <p className='trash-note trash:text-muted-foreground'>
-                    {t('use_note')} {list.room !== null && t('room', { size: bytesToString(list.room) })}
+                    {t('use_note')} {list.room !== null && t('room', { size: apart(bytesToString(list.room)) })}
                 </p>
             </div>
         </Card>
@@ -308,7 +309,7 @@ interface RowProps {
 function Row({ thing, picked, disabled, onPick, onBack, onRemove, onLook }: RowProps) {
     const { t, locale } = useWords();
     const Kind = thing.directory ? Folder : File;
-    const size = thing.size === null ? t('counting') : thing.more ? t('at_least', { size: bytesToString(thing.size) }) : bytesToString(thing.size);
+    const size = thing.size === null ? t('counting') : thing.more ? t('at_least', { size: apart(bytesToString(thing.size)) }) : bytesToString(thing.size);
     const deleted = when(thing.at, locale);
     const goes = thing.until && (new Date(thing.until).getTime() < Date.now() + 60_000 ? t('goes_soon') : t('goes', { when: when(thing.until, locale) }));
     const name = <bdi className='trash:truncate'>{thing.name}</bdi>;
@@ -331,7 +332,7 @@ function Row({ thing, picked, disabled, onPick, onBack, onRemove, onLook }: RowP
                 </div>
                 <div className='trash:flex trash:flex-col trash:text-sm trash:text-muted-foreground trash:lg:flex-row trash:lg:gap-x-4'>
                     <span className='trash-from trash:truncate' title={thing.folder}>
-                        {t('from', { folder: `\u2068${thing.folder}\u2069` })}
+                        {thing.folder === '/' ? t('from_top') : t('from', { folder: apart(thing.folder) })}
                     </span>
                     <time className='trash-when trash:shrink-0' dateTime={thing.at} title={exactly(thing.at, locale)}>
                         {thing.by ? t('deleted_by', { when: deleted, name: `\u2068${thing.by}\u2069` }) : t('deleted', { when: deleted })}

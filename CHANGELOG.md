@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3
+
+- What was deleted in the main folder says "From the main folder" instead of "From /"
+- Sizes inside a sentence and under the bar keep their order in Arabic, with the unit on the right side of the number
+
 ## 1.0.2
 
 - Every page of the panel starts faster: the addresses of Trash are only read when somebody asks for them

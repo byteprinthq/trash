@@ -26,6 +26,7 @@ return [
     'selected' => 'Seleccionados: :count',
     'clear' => 'Quitar la selección',
     'from' => 'De :folder',
+    'from_top' => 'De la carpeta principal',
     'deleted' => 'Eliminado :when',
     'deleted_by' => 'Eliminado :when por :name',
     'goes' => 'Se borra del todo :when',

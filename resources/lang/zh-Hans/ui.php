@@ -25,6 +25,7 @@ return [
     'selected' => '已选择：:count',
     'clear' => '取消选择',
     'from' => '来自 :folder',
+    'from_top' => '来自根目录',
     'deleted' => ':when删除',
     'deleted_by' => ':name 于:when删除',
     'goes' => ':when彻底删除',

@@ -20,6 +20,7 @@ import { useEffect, useEffectEvent, useState, useSyncExternalStore } from 'react
 import { address, refresh, useSum, why } from './api';
 import { Names, useBack, useLast } from './useBack';
 import { useWords } from './words';
+import { apart } from './texts';
 
 /** What is about to be deleted past the trash. The menu that asks for it closes at once, so the question is kept out here. */
 interface Wanted {
@@ -164,7 +165,7 @@ export function Above() {
                 <Alert type='warning' className='trash-full trash:mb-4'>
                     <div className='trash:flex trash:w-full trash:flex-wrap trash:items-center trash:justify-between trash:gap-3'>
                         <p>
-                            <strong>{t('full')}</strong> {t('full_text', { size: bytesToString(sum.size) })}
+                            <strong>{t('full')}</strong> {t('full_text', { size: apart(bytesToString(sum.size)) })}
                         </p>
                         {purges && <EmptyButton uuid={uuid} count={sum.count} size={sum.size} />}
                     </div>
@@ -204,7 +205,7 @@ export function EmptyButton({ uuid, count, size, disabled }: { uuid: string; cou
                 {t('empty')}
             </Button.Danger>
             <Dialog.Confirm open={open} onClose={() => setOpen(false)} title={t('ask_empty')} confirm={t('empty')} pending={busy} onConfirmed={() => void empty()}>
-                {t('ask_empty_text', { count, size: bytesToString(size) })}
+                {t('ask_empty_text', { count, size: apart(bytesToString(size)) })}
             </Dialog.Confirm>
         </>
     );
