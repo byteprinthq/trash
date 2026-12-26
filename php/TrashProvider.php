@@ -15,6 +15,7 @@ use Illuminate\Translation\FileLoader;
 use Pterodactyl\Contracts\Backups\InitiatesBackups;
 use Pterodactyl\Contracts\Files\DeletesFiles;
 use Pterodactyl\Extensions\ExtensionProvider;
+use Pterodactyl\Models\Server;
 use Pterodactyl\Services\Extensions\ExtensionSettingsDefinition;
 use Trash\Closed\Door;
 
@@ -34,6 +35,7 @@ final class TrashProvider extends ExtensionProvider
             $loader->addPath($this->extensionPath('resources', 'activity'));
         }
         $this->registerSettings(new ExtensionSettingsDefinition($this->settings(), Rules::form()));
+        $this->registerFields(Server::class, ServerFields::class);
         $this->registerPermissions((string) trans('ext-trash::settings.rights'), [
             'view' => (string) trans('ext-trash::settings.right_view'),
             'restore' => (string) trans('ext-trash::settings.right_restore'),

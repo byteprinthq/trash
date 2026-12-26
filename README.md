@@ -80,6 +80,14 @@ The owner of the panel sets the days, the share of the disk and names that are n
 
 ![The settings of Trash in the admin area](art/admin.webp)
 
+![The limits by number of things and by file size, and what is never kept](art/limits.webp)
+
+### Off for one server
+
+The trash can be switched off for a single server, on the page of that server in the admin area.
+
+![The switch Keep deleted files of this server on the page of a server](art/off.webp)
+
 ### In Arabic and on a phone
 
 <img src="art/arabic.webp" width="66%" alt="The trash in Arabic, from right to left"> <img src="art/phone.webp" width="26%" alt="The trash on a phone">
@@ -103,9 +111,13 @@ Admin, Extensions, Trash.
 | Days | 14 | How long things wait. 0: until somebody empties the trash |
 | Share of the disk | 25 % | The most a trash may take of its server's disk. 0: no such limit |
 | Most it may hold | 0 (none) | The same as a fixed number of MiB, also for servers without a disk limit. The smaller limit counts |
+| Most things it may hold | 0 (none) | Over it the oldest are removed for good |
+| Largest file it keeps | 0 (every size) | A larger single file is deleted at once. Folders are kept whole |
 | Never keep | `*.tmp`, `.cache` | Names that are deleted at once. `*.log` and `cache` look at the name, `logs/*` at the path |
 | Not for these eggs | none | Servers with these eggs have no trash |
 | Leave the trash out of backups | on | See below |
+
+The trash can also be switched off for one server, on the page of that server in the admin area.
 
 Cleaning runs every ten minutes. Over the limit the oldest things go first, but never what was deleted within the last hour, so a slip can always be undone.
 

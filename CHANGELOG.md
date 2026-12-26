@@ -1,9 +1,16 @@
 # Changelog
 
+## 1.1.0
+
+- The trash can be switched off for one server, on the page of that server in the admin area
+- A limit for the number of things a trash holds, and for the size of a single file it keeps
+- In Arabic the page and its dialogs run from right to left, also with the panel's own look
+
 ## 1.0.3
 
 - What was deleted in the main folder says "From the main folder" instead of "From /"
 - Sizes inside a sentence and under the bar keep their order in Arabic, with the unit on the right side of the number
+- Pages stand sooner: the words are part of the page and no longer asked for at the panel
 
 ## 1.0.2
 

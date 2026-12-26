@@ -82,7 +82,7 @@ export const Line = ({ Default }: ViewProps<'server.files.manager.toolbar'>) => 
 /** Above the file manager: "Undo" after a delete, a word when the disk is nearly full, and the question before deleting past the trash. */
 export function Above() {
     const { uuid, limits } = useCurrentServerRequired().attributes;
-    const { t } = useWords();
+    const { t, dir } = useWords();
     const sees = useServerPermission('ext.trash.view');
     const purges = useServerPermission('ext.trash.purge');
     const { data: sum } = useSum(uuid, sees);
@@ -93,7 +93,7 @@ export function Above() {
     const [busy, setBusy] = useState(false);
 
     // A theme that warns "nobody can bring this back" can see here that it would not be true.
-    const keeps = !!sum?.on;
+    const keeps = !!sum?.on && !sum.largest;
     useEffect(() => {
         if (!keeps) return;
         document.documentElement.dataset.trash = 'on';
@@ -163,7 +163,7 @@ export function Above() {
         <>
             {disk.full && sum && sum.size > 0 && (
                 <Alert type='warning' className='trash-full trash:mb-4'>
-                    <div className='trash:flex trash:w-full trash:flex-wrap trash:items-center trash:justify-between trash:gap-3'>
+                    <div dir={dir} className='trash:flex trash:w-full trash:flex-wrap trash:items-center trash:justify-between trash:gap-3'>
                         <p>
                             <strong>{t('full')}</strong> {t('full_text', { size: apart(bytesToString(sum.size)) })}
                         </p>
@@ -171,8 +171,9 @@ export function Above() {
                     </div>
                 </Alert>
             )}
+            {!!sum?.on && sum.largest > 0 && <p dir={dir} className='trash-largest trash:mb-4 trash:text-sm trash:text-muted-foreground'>{t('largest', { size: apart(bytesToString(sum.largest)) })}</p>}
             <Dialog.Confirm open={target !== null} onClose={() => want(null)} title={t('ask_remove')} confirm={t('remove')} pending={busy} onConfirmed={() => void now()}>
-                <div className='trash:flex trash:flex-col trash:gap-3'>
+                <div dir={dir} className='trash-dialog trash:flex trash:flex-col trash:gap-3'>
                     <Names names={last?.files ?? []} />
                     <p>{t('ask_now_text')}</p>
                 </div>
@@ -183,7 +184,7 @@ export function Above() {
 }
 
 export function EmptyButton({ uuid, count, size, disabled }: { uuid: string; count: number; size: number; disabled?: boolean }) {
-    const { t } = useWords();
+    const { t, dir } = useWords();
     const [open, setOpen] = useState(false);
     const [busy, setBusy] = useState(false);
     const empty = async () => {
@@ -205,7 +206,7 @@ export function EmptyButton({ uuid, count, size, disabled }: { uuid: string; cou
                 {t('empty')}
             </Button.Danger>
             <Dialog.Confirm open={open} onClose={() => setOpen(false)} title={t('ask_empty')} confirm={t('empty')} pending={busy} onConfirmed={() => void empty()}>
-                {t('ask_empty_text', { count, size: apart(bytesToString(size)) })}
+                <p dir={dir} className='trash-dialog'>{t('ask_empty_text', { count, size: apart(bytesToString(size)) })}</p>
             </Dialog.Confirm>
         </>
     );

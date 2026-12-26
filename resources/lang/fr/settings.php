@@ -20,4 +20,8 @@ return [
     'eggs_unknown' => 'Aucun egg ne s’appelle :name.',
     'backups' => 'Exclure la corbeille des sauvegardes',
     'backups_help' => 'Ajouté à chaque sauvegarde comme une ligne de plus dans les fichiers ignorés. Le .pteroignore du serveur est lu, jamais modifié.',
+    'count' => 'Nombre maximal d’éléments',
+    'count_help' => 'Par serveur. Au-delà, les plus anciens sont supprimés définitivement, mais jamais dans l’heure qui suit leur suppression. 0 : aucune limite.',
+    'largest' => 'Plus gros fichier conservé, en Mio',
+    'largest_help' => 'Un fichier plus gros est supprimé définitivement tout de suite. Cela vaut pour les fichiers seuls, pas pour les dossiers entiers. 0 : toute taille.',
 ];

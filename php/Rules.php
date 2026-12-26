@@ -8,11 +8,12 @@ use Pterodactyl\Facades\Extensions;
 use Pterodactyl\Models\Egg;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Services\Extensions\ExtensionSettingDefinition as Setting;
+use Pterodactyl\Services\Extensions\ExtensionSettings;
 
 /** What the owner of the panel decided. */
 final class Rules
 {
-    private const array DEFAULTS = ['on' => true, 'days' => 14, 'percent' => 25, 'megabytes' => 0, 'names' => ['*.tmp', '.cache'], 'eggs' => [], 'backups' => true];
+    private const array DEFAULTS = ['on' => true, 'days' => 14, 'percent' => 25, 'megabytes' => 0, 'count' => 0, 'largest' => 0, 'names' => ['*.tmp', '.cache'], 'eggs' => [], 'backups' => true];
 
     /** @return list<Setting> */
     public static function form(): array
@@ -25,6 +26,8 @@ final class Rules
             $make('days', ['integer', 'min:0', 'max:3650'])->field('number'),
             $make('percent', ['integer', 'min:0', 'max:100'])->field('number'),
             $make('megabytes', ['integer', 'min:0', 'max:100000000'])->field('number'),
+            $make('count', ['integer', 'min:0', 'max:100000'])->field('number'),
+            $make('largest', ['integer', 'min:0', 'max:100000000'])->field('number'),
             $make('names', ['array'])->list(['max:255'], 100),
             $make('eggs', ['array'])->list(['max:191', function (string $field, mixed $value, \Closure $fail) use ($say): void {
                 if (is_string($value) && trim($value) !== '' && ! Egg::query()->where('name', trim($value))->exists()) {
@@ -43,12 +46,24 @@ final class Rules
     /** Whether deleted files of this server are kept at all. */
     public static function covers(Server $server): bool
     {
-        if (! Allowed::open($server) || ! self::get('on')) {
+        if (! Allowed::open($server) || ! self::get('on') || self::offFor($server)) {
             return false;
         }
         $off = array_map(fn (mixed $name): string => mb_strtolower(trim((string) $name)), (array) self::get('eggs'));
 
         return $off === [] || ! in_array(mb_strtolower((string) $server->egg?->name), $off, true);
+    }
+
+    /** Whether the owner switched the trash off for this one server. */
+    public static function offFor(Server $server): bool
+    {
+        return (bool) (new ExtensionSettings('trash'))->fields($server)->get('off', false);
+    }
+
+    /** Files of more bytes than this are not kept. 0: every size. */
+    public static function largest(): int
+    {
+        return max(0, (int) self::get('largest')) * 1024 * 1024;
     }
 
     /** Days until a thing is removed for good. 0: never. */

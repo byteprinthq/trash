@@ -20,4 +20,8 @@ return [
     'eggs_unknown' => 'Es gibt kein Egg namens :name.',
     'backups' => 'Papierkorb nicht mitsichern',
     'backups_help' => 'Geht bei jeder Sicherung als eine weitere Zeile ignorierter Dateien mit. Die .pteroignore eines Servers wird dafür gelesen, nie geändert.',
+    'count' => 'Höchste Zahl an Einträgen',
+    'count_help' => 'Je Server. Bei mehr werden die ältesten endgültig entfernt, aber nie innerhalb einer Stunde nach dem Löschen. 0: keine Grenze.',
+    'largest' => 'Größte aufbewahrte Datei in MiB',
+    'largest_help' => 'Eine größere Datei wird sofort endgültig gelöscht. Das gilt für einzelne Dateien, nicht für ganze Ordner. 0: jede Größe.',
 ];

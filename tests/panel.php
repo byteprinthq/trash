@@ -80,7 +80,7 @@ User::query()->where('username', 'like', 'trash-%')->delete();
 $server = app(CreatesServers::class)->create(['name' => 'Trash test', 'description' => '', 'owner_id' => $admin->id, 'egg_id' => Egg::query()->where('name', 'Test game')->value('id'), 'image' => '~byteprint-game:1', 'startup' => 'python /game.py', 'environment' => [],
     'memory' => 128, 'swap' => 0, 'disk' => 100, 'io' => 500, 'cpu' => 50, 'database_limit' => 0, 'allocation_limit' => 1, 'backup_limit' => 5, 'allocation_id' => Allocation::query()->whereNull('server_id')->value('id')]);
 $settings = Extensions::settings('trash');
-$before = collect(['on', 'days', 'percent', 'megabytes', 'names', 'eggs', 'backups'])->mapWithKeys(fn ($key) => [$key => $settings->get($key)]);
+$before = collect(['on', 'days', 'percent', 'megabytes', 'count', 'largest', 'names', 'eggs', 'backups'])->mapWithKeys(fn ($key) => [$key => $settings->get($key)]);
 $set = fn (array $values) => $settings->setMany($values);
 
 try {
@@ -390,6 +390,33 @@ try {
     $is('the oldest makes room', ['m2.bin'], $mine()->pluck('name')->all());
     $is('gone on the node too', 2, count($names('/.trash')));
     $set(['megabytes' => 0]);
+
+    // A number of things, a size of one file, and one server without a trash.
+    $set(['count' => 1]);
+    $write('/c1.txt');
+    $is('c1 goes', 204, $ask($full, 'POST', '/files/delete', ['root' => '/', 'files' => ['c1.txt']]));
+    Artisan::call('trash:clean');
+    $is('over the number, but all of them young', 2, $mine()->count());
+    $mine()->update(['binned_at' => now()->subHours(3)]);
+    $mine()->where('name', 'm2.bin')->update(['binned_at' => now()->subHours(4)]);
+    Artisan::call('trash:clean');
+    $is('the oldest goes over the number', ['c1.txt'], $mine()->pluck('name')->all());
+    $set(['count' => 0, 'largest' => 1]);
+    $write('/big.bin', str_repeat('b', 1100000));
+    $write('/small.bin', 'small');
+    $is('a large and a small one', 204, $ask($full, 'POST', '/files/delete', ['root' => '/', 'files' => ['big.bin', 'small.bin']]));
+    $is('one kept, one gone for good', ['1', '1'], [$last->headers->get('X-Trash-Kept'), $last->headers->get('X-Trash-Gone')]);
+    $is('the large one is nowhere', [false, false], [in_array('big.bin', $names('/'), true), $mine()->where('name', 'big.bin')->exists()]);
+    $set(['largest' => 0]);
+    $own = (new Pterodactyl\Services\Extensions\ExtensionSettings('trash'))->fields($server);
+    $own->set('off', true);
+    $write('/off.txt');
+    $is('switched off for this server', 204, $ask($full, 'POST', '/files/delete', ['root' => '/', 'files' => ['off.txt']]));
+    $is('gone for good there', [null, false], [$last->headers->get('X-Trash-Kept'), $mine()->where('name', 'off.txt')->exists()]);
+    $own->set('off', false);
+    $mine()->whereIn('name', ['c1.txt', 'small.bin'])->pluck('id')->each(fn ($id) => $ask($full, 'POST', "$t/remove", ['ids' => [$id]]));
+    $write('/m2.bin', str_repeat('m', 100));
+    $ask($full, 'POST', '/files/delete', ['root' => '/', 'files' => ['m2.bin']]);
 
     // The node is away.
     $write('/k.txt');

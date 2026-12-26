@@ -34,10 +34,10 @@ final readonly class DeletesIntoTrash implements DeletesFiles
             $for_good = [...$for_good, ...$inside];
         }
         if ($keep !== []) {
-            $done = $this->bin->put($server, $keep, $user);
+            $done = $this->bin->put($server, $keep, $user, Rules::largest());
             $this->choice->batches = [...$this->choice->batches, ...$done['batches']];
             $this->choice->kept += $done['kept'];
-            // The node did not show these: they are gone already, or the egg protects them. The panel's own delete gives the right answer.
+            // Too large to keep, or the node did not show them: gone already, or protected by the egg. The panel's own delete does it and answers.
             $for_good = [...$for_good, ...array_map(fn (string $path): string => self::from($root, $path), $done['unseen'])];
         }
         if ($for_good !== [] || $files === []) {

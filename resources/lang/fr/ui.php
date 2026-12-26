@@ -39,6 +39,8 @@ return [
     'use_label' => 'Disque de ce serveur',
     'use_note' => 'La corbeille compte dans l’espace disque du serveur.',
     'room' => 'Elle contient au plus :size. Au-delà, les plus anciens partent d’abord.',
+    'most' => 'Elle contient au plus :count éléments. Au-delà, les plus anciens partent d’abord.',
+    'largest' => 'Un fichier de plus de :size ne passe pas par la corbeille : il est supprimé définitivement.',
     'full' => 'Le disque est presque plein.',
     'full_text' => 'La corbeille occupe :size. La vider libère cet espace aussitôt.',
     'empty_title' => 'La corbeille est vide',
@@ -100,4 +102,8 @@ return [
     'log_found' => 'Trouvés dans le dossier de la corbeille et ajoutés à la liste : :count',
     'log_found_name' => ':name trouvé dans le dossier de la corbeille et ajouté à la liste',
     'removing_kept' => 'La corbeille contient encore des éléments supprimés. Lancez "php artisan trash:bring-back" pour les remettre à leur place, puis retirez la corbeille à nouveau.',
+    'of_server' => [
+        'keep' => 'Conserver les fichiers supprimés de ce serveur',
+        'keep_help' => 'Désactivé : ce qui est supprimé sur ce serveur disparaît aussitôt. Ce qui est déjà dans la corbeille y reste jusqu’à son échéance.',
+    ],
 ];

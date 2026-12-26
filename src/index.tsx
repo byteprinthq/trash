@@ -3,6 +3,7 @@ import { definePterodactylExtension, useCurrentServerRequired } from '@pterodact
 import type { ComponentType } from 'react';
 import { useOpen } from './plans';
 import { Above, Line, RowAction, SelectionAction, Toolbar } from './Files';
+import { ServerTrash } from './ServerTrash';
 
 /**
  * A part drawn into the panel's own file manager: nothing where Trash is closed for the server. Then deleting is the panel's own
@@ -14,7 +15,8 @@ const whenOpen = <P extends object>(Part: ComponentType<P>) =>
     };
 
 export default definePterodactylExtension({
-    setup({ screens, slots, views }) {
+    setup({ screens, slots, views, forms }) {
+        forms.extend('admin.server', ServerTrash);
         screens.register('main', () => import('./Page'), { visible: ({ server }) => useOpen('trash', server) });
         views.override('server.files.manager.toolbar', Line);
         slots.register('server.files.before', whenOpen(Above));

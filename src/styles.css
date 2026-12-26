@@ -183,3 +183,21 @@
         transform: none;
     }
 }
+
+/* The panel lays its pages and dialogs out from left to right. Around Arabic words they run the other way. */
+[data-ui='dialog']:has(.trash-dialog[dir='rtl']),
+.trash-root[dir='rtl'] {
+    direction: rtl;
+    text-align: right;
+}
+[data-ui='dialog']:has(.trash-dialog[dir='rtl']) :is([data-part='content'], [data-part='heading'], [data-part='title'], .trash-dialog) {
+    text-align: right;
+}
+[data-ui='dialog']:has(.trash-dialog[dir='rtl']) [data-part='title'] {
+    padding-inline: 0 2.75rem;
+}
+[data-ui='dialog']:has(.trash-dialog[dir='rtl']) [data-part='close'],
+.trash-root[dir='rtl'] [data-ui='select'][data-part='trigger'] {
+    right: auto;
+    left: 0;
+}

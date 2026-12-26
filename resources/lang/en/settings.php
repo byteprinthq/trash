@@ -20,4 +20,8 @@ return [
     'eggs_unknown' => 'There is no egg called :name.',
     'backups' => 'Leave the trash out of backups',
     'backups_help' => 'Sent along with each backup as one more line of ignored files. The .pteroignore of a server is read for it, never changed.',
+    'count' => 'Most things it may hold',
+    'count_help' => 'Per server. When there are more, the oldest ones are removed for good, but never within an hour of deleting. 0: no such limit.',
+    'largest' => 'Largest file it keeps, in MiB',
+    'largest_help' => 'A larger file is deleted for good at once. This counts for single files, not for whole folders. 0: every size.',
 ];

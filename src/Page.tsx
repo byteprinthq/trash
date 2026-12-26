@@ -38,7 +38,7 @@ type Picked = ReadonlyMap<number, boolean>;
 
 export default function Page() {
     const { uuid, identifier, limits } = useCurrentServerRequired().attributes;
-    const { t, silent } = useWords();
+    const { t, silent, dir } = useWords();
     const [search, setSearch] = useState('');
     const [sort, setSort] = useState<Sort>('newest');
     const [page, setPage] = useState(1);
@@ -115,132 +115,134 @@ export default function Page() {
 
     return (
         <ServerContentBlock title={t('title')}>
-            <PageHeading title={t('title')} description={about} actions={canRemove && data && data.count > 0 ? <EmptyButton uuid={uuid} count={data.count} size={data.size} disabled={!data.answers} /> : undefined} />
-            {isPending ? (
-                <div className='trash-loading trash:flex trash:justify-center trash:py-16'>
-                    <Spinner />
-                </div>
-            ) : !data ? (
-                <Card className='trash-problem'>
-                    <div className='trash:flex trash:flex-wrap trash:items-center trash:justify-between trash:gap-4'>
-                        <p>{why(error)}</p>
-                        <Button onClick={() => void refetch()}>{t('again')}</Button>
+            <div dir={dir} className='trash-root'>
+                <PageHeading title={t('title')} description={about} actions={canRemove && data && data.count > 0 ? <EmptyButton uuid={uuid} count={data.count} size={data.size} disabled={!data.answers} /> : undefined} />
+                {isPending ? (
+                    <div className='trash-loading trash:flex trash:justify-center trash:py-16'>
+                        <Spinner />
                     </div>
-                </Card>
-            ) : (
-                <div className='trash-page trash:flex trash:flex-col trash:gap-4'>
-                    {!data.answers && (
-                        <Alert type='warning' className='trash-offline'>
-                            {t('offline')}
-                        </Alert>
-                    )}
-                    {data.count > 0 && <Use uuid={uuid} limit={limits.disk} list={data} />}
-                    {data.removing > 0 && <p className='trash-removing trash:text-sm trash:text-muted-foreground'>{t('removing', { count: data.removing })}</p>}
-                    {data.count === 0 ? (
-                        <Empty className='trash-nothing'>
-                            <EmptyHeader>
-                                <EmptyTitle>{t('empty_title')}</EmptyTitle>
-                                <EmptyDescription>{data.on ? t('empty_text') : t('off')}</EmptyDescription>
-                            </EmptyHeader>
-                            <EmptyContent>
-                                <ButtonStyle as={PanelLink} destination={{ to: '/server/$id/files', params: { id: identifier } }} isSecondary>
-                                    {t('files')}
-                                </ButtonStyle>
-                            </EmptyContent>
-                        </Empty>
-                    ) : (
-                        <>
-                            <div className='trash-tools trash:flex trash:flex-col trash:gap-3 trash:sm:flex-row'>
-                                <Input className='trash-search trash:sm:flex-1' type='search' placeholder={t('search')} aria-label={t('search')} onChange={(event) => look(event.currentTarget.value)} />
-                                <div className='trash-sort trash:sm:w-52' aria-label={t('sort')} role='group'>
-                                    <Select
-                                        value={sort}
-                                        onChange={(value) => {
-                                            setSort(value as Sort);
-                                            setPage(1);
-                                        }}
-                                        options={[
-                                            { value: 'newest', label: t('newest') },
-                                            { value: 'oldest', label: t('oldest') },
-                                            { value: 'name', label: t('by_name') },
-                                            { value: 'size', label: t('by_size') },
-                                        ]}
-                                    />
-                                </div>
-                            </div>
-                            {here.length === 0 ? (
-                                <Empty className='trash-none'>
-                                    <EmptyHeader>
-                                        <EmptyTitle>{t('none_title')}</EmptyTitle>
-                                        <EmptyDescription>{t('none_text')}</EmptyDescription>
-                                    </EmptyHeader>
-                                </Empty>
-                            ) : (
-                                <div className='trash-list trash:overflow-hidden trash:rounded-lg trash:border trash:border-border trash:bg-card' aria-busy={isPlaceholderData}>
-                                    {free.length > 0 && (
-                                        <div className='trash-all trash:flex trash:min-h-12 trash:flex-wrap trash:items-center trash:gap-x-3 trash:border-b trash:border-border trash:px-4 trash:text-sm trash:text-muted-foreground'>
-                                            <Checkbox aria-label={t('select_all')} checked={all} indeterminate={!all && here.some((one) => picked.has(one.id))} onChange={(on) => pick(free, on)} />
-                                            <span>{t('select_all')}</span>
-                                            {all && found > picked.size && (
-                                                <Button.Text size='small' className='trash-pick-found' onClick={() => void pickFound()}>
-                                                    {t('select_found', { count: found })}
-                                                </Button.Text>
-                                            )}
-                                        </div>
-                                    )}
-                                    <ul>
-                                        {here.map((thing) => (
-                                            <Row
-                                                key={thing.id}
-                                                thing={thing}
-                                                picked={picked.has(thing.id)}
-                                                onPick={picks(thing) ? (on) => pick([thing], on) : undefined}
-                                                onBack={canBring || (thing.mine && deletes) ? () => void bringBack([thing.id]) : undefined}
-                                                onRemove={canRemove ? () => setAsking({ ids: [thing.id], names: [thing.name] }) : undefined}
-                                                onLook={thing.directory ? undefined : () => setShown(thing)}
-                                                disabled={busy || !data.answers}
-                                            />
-                                        ))}
-                                    </ul>
-                                </div>
-                            )}
-                            {data.pages > 1 && (
-                                <nav className='trash-pages trash:flex trash:items-center trash:justify-center trash:gap-4 trash:text-sm trash:tabular-nums'>
-                                    <Button isSecondary color='grey' disabled={data.page <= 1} onClick={() => setPage(data.page - 1)}>
-                                        {t('previous')}
-                                    </Button>
-                                    <span>{t('pages', { page: data.page, pages: data.pages })}</span>
-                                    <Button isSecondary color='grey' disabled={data.page >= data.pages} onClick={() => setPage(data.page + 1)}>
-                                        {t('next')}
-                                    </Button>
-                                </nav>
-                            )}
-                        </>
-                    )}
-                    {picked.size > 0 && (
-                        <div className='trash-chosen trash-rise trash:sticky trash:bottom-4 trash:z-20 trash:flex trash:flex-wrap trash:items-center trash:gap-2 trash:rounded-lg trash:border trash:border-border trash:bg-popover trash:p-3 trash:shadow-lg'>
-                            <span className='trash:me-auto trash:ps-1 trash:text-sm trash:tabular-nums' aria-live='polite'>
-                                {t('selected', { count: picked.size })}
-                            </span>
-                            <Button.Text className='trash-clear trash:whitespace-nowrap' onClick={() => setPicked(new Map())}>
-                                {t('clear')}
-                            </Button.Text>
-                            {canBringPicked && (
-                                <Button className='trash-bring trash:max-sm:flex-1 trash:whitespace-nowrap' isLoading={busy} disabled={!data.answers} onClick={() => void bringBack([...picked.keys()])}>
-                                    {t('restore')}
-                                </Button>
-                            )}
-                            {canRemove && (
-                                <Button.Danger isSecondary className='trash-drop trash:max-sm:flex-1 trash:whitespace-nowrap' disabled={busy || !data.answers} onClick={() => setAsking({ ids: [...picked.keys()], names: here.filter((one) => picked.has(one.id)).map((one) => one.name) })}>
-                                    {t('remove')}
-                                </Button.Danger>
-                            )}
+                ) : !data ? (
+                    <Card className='trash-problem'>
+                        <div className='trash:flex trash:flex-wrap trash:items-center trash:justify-between trash:gap-4'>
+                            <p>{why(error)}</p>
+                            <Button onClick={() => void refetch()}>{t('again')}</Button>
                         </div>
-                    )}
-                </div>
-            )}
+                    </Card>
+                ) : (
+                    <div className='trash-page trash:flex trash:flex-col trash:gap-4'>
+                        {!data.answers && (
+                            <Alert type='warning' className='trash-offline'>
+                                {t('offline')}
+                            </Alert>
+                        )}
+                        {data.count > 0 && <Use uuid={uuid} limit={limits.disk} list={data} />}
+                        {data.removing > 0 && <p className='trash-removing trash:text-sm trash:text-muted-foreground'>{t('removing', { count: data.removing })}</p>}
+                        {data.count === 0 ? (
+                            <Empty className='trash-nothing'>
+                                <EmptyHeader>
+                                    <EmptyTitle>{t('empty_title')}</EmptyTitle>
+                                    <EmptyDescription>{data.on ? t('empty_text') : t('off')}</EmptyDescription>
+                                </EmptyHeader>
+                                <EmptyContent>
+                                    <ButtonStyle as={PanelLink} destination={{ to: '/server/$id/files', params: { id: identifier } }} isSecondary>
+                                        {t('files')}
+                                    </ButtonStyle>
+                                </EmptyContent>
+                            </Empty>
+                        ) : (
+                            <>
+                                <div className='trash-tools trash:flex trash:flex-col trash:gap-3 trash:sm:flex-row'>
+                                    <Input className='trash-search trash:sm:flex-1' type='search' placeholder={t('search')} aria-label={t('search')} onChange={(event) => look(event.currentTarget.value)} />
+                                    <div className='trash-sort trash:sm:w-52' aria-label={t('sort')} role='group'>
+                                        <Select
+                                            value={sort}
+                                            onChange={(value) => {
+                                                setSort(value as Sort);
+                                                setPage(1);
+                                            }}
+                                            options={[
+                                                { value: 'newest', label: t('newest') },
+                                                { value: 'oldest', label: t('oldest') },
+                                                { value: 'name', label: t('by_name') },
+                                                { value: 'size', label: t('by_size') },
+                                            ]}
+                                        />
+                                    </div>
+                                </div>
+                                {here.length === 0 ? (
+                                    <Empty className='trash-none'>
+                                        <EmptyHeader>
+                                            <EmptyTitle>{t('none_title')}</EmptyTitle>
+                                            <EmptyDescription>{t('none_text')}</EmptyDescription>
+                                        </EmptyHeader>
+                                    </Empty>
+                                ) : (
+                                    <div className='trash-list trash:overflow-hidden trash:rounded-lg trash:border trash:border-border trash:bg-card' aria-busy={isPlaceholderData}>
+                                        {free.length > 0 && (
+                                            <div className='trash-all trash:flex trash:min-h-12 trash:flex-wrap trash:items-center trash:gap-x-3 trash:border-b trash:border-border trash:px-4 trash:text-sm trash:text-muted-foreground'>
+                                                <Checkbox aria-label={t('select_all')} checked={all} indeterminate={!all && here.some((one) => picked.has(one.id))} onChange={(on) => pick(free, on)} />
+                                                <span>{t('select_all')}</span>
+                                                {all && found > picked.size && (
+                                                    <Button.Text size='small' className='trash-pick-found' onClick={() => void pickFound()}>
+                                                        {t('select_found', { count: found })}
+                                                    </Button.Text>
+                                                )}
+                                            </div>
+                                        )}
+                                        <ul>
+                                            {here.map((thing) => (
+                                                <Row
+                                                    key={thing.id}
+                                                    thing={thing}
+                                                    picked={picked.has(thing.id)}
+                                                    onPick={picks(thing) ? (on) => pick([thing], on) : undefined}
+                                                    onBack={canBring || (thing.mine && deletes) ? () => void bringBack([thing.id]) : undefined}
+                                                    onRemove={canRemove ? () => setAsking({ ids: [thing.id], names: [thing.name] }) : undefined}
+                                                    onLook={thing.directory ? undefined : () => setShown(thing)}
+                                                    disabled={busy || !data.answers}
+                                                />
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
+                                {data.pages > 1 && (
+                                    <nav className='trash-pages trash:flex trash:items-center trash:justify-center trash:gap-4 trash:text-sm trash:tabular-nums'>
+                                        <Button isSecondary color='grey' disabled={data.page <= 1} onClick={() => setPage(data.page - 1)}>
+                                            {t('previous')}
+                                        </Button>
+                                        <span>{t('pages', { page: data.page, pages: data.pages })}</span>
+                                        <Button isSecondary color='grey' disabled={data.page >= data.pages} onClick={() => setPage(data.page + 1)}>
+                                            {t('next')}
+                                        </Button>
+                                    </nav>
+                                )}
+                            </>
+                        )}
+                        {picked.size > 0 && (
+                            <div className='trash-chosen trash-rise trash:sticky trash:bottom-4 trash:z-20 trash:flex trash:flex-wrap trash:items-center trash:gap-2 trash:rounded-lg trash:border trash:border-border trash:bg-popover trash:p-3 trash:shadow-lg'>
+                                <span className='trash:me-auto trash:ps-1 trash:text-sm trash:tabular-nums' aria-live='polite'>
+                                    {t('selected', { count: picked.size })}
+                                </span>
+                                <Button.Text className='trash-clear trash:whitespace-nowrap' onClick={() => setPicked(new Map())}>
+                                    {t('clear')}
+                                </Button.Text>
+                                {canBringPicked && (
+                                    <Button className='trash-bring trash:max-sm:flex-1 trash:whitespace-nowrap' isLoading={busy} disabled={!data.answers} onClick={() => void bringBack([...picked.keys()])}>
+                                        {t('restore')}
+                                    </Button>
+                                )}
+                                {canRemove && (
+                                    <Button.Danger isSecondary className='trash-drop trash:max-sm:flex-1 trash:whitespace-nowrap' disabled={busy || !data.answers} onClick={() => setAsking({ ids: [...picked.keys()], names: here.filter((one) => picked.has(one.id)).map((one) => one.name) })}>
+                                        {t('remove')}
+                                    </Button.Danger>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                )}
+            </div>
             <Dialog.Confirm open={asking !== null} onClose={() => setAsking(null)} title={t('ask_remove')} confirm={t('remove')} pending={removing} onConfirmed={() => void remove()}>
-                <div className='trash:flex trash:flex-col trash:gap-3'>
+                <div dir={dir} className='trash-dialog trash:flex trash:flex-col trash:gap-3'>
                     {asked && asked.names.length === asked.ids.length ? <Names names={asked.names} /> : <p>{t('selected', { count: asked?.ids.length ?? 0 })}</p>}
                     <p>{t('ask_remove_text')}</p>
                 </div>
@@ -289,7 +291,7 @@ function Use({ uuid, limit, list }: { uuid: string; limit: number; list: List })
                     ))}
                 </dl>
                 <p className='trash-note trash:text-muted-foreground'>
-                    {t('use_note')} {list.room !== null && t('room', { size: apart(bytesToString(list.room)) })}
+                    {t('use_note')} {list.room !== null && t('room', { size: apart(bytesToString(list.room)) })} {list.most > 0 && t('most', { count: list.most })} {list.on && list.largest > 0 && t('largest', { size: apart(bytesToString(list.largest)) })}
                 </p>
             </div>
         </Card>
@@ -362,7 +364,7 @@ function Row({ thing, picked, disabled, onPick, onBack, onRemove, onLook }: RowP
 
 /** A small text file, without bringing it back first. */
 function Look({ uuid, thing, onClose }: { uuid: string; thing: Thing; onClose: () => void }) {
-    const { t } = useWords();
+    const { t, dir } = useWords();
     const { data, error } = useQuery({
         queryKey: ['trash', uuid, 'text', thing.id],
         queryFn: async () => (await http.get<{ text: string }>(`${address(uuid)}/${thing.id}/text`)).data.text,
@@ -371,7 +373,7 @@ function Look({ uuid, thing, onClose }: { uuid: string; thing: Thing; onClose: (
     });
     return (
         <Dialog open onClose={onClose} title={<bdi className='trash:break-all'>{thing.name}</bdi>}>
-            <div className='trash-look'>
+            <div dir={dir} className='trash-dialog trash-look'>
                 {error ? <p>{why(error)}</p> : data === undefined ? <Spinner /> : data === '' ? <p>{t('nothing_in')}</p> : <pre dir='ltr' tabIndex={0}>{data}</pre>}
             </div>
             <Dialog.Footer>

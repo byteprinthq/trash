@@ -21,6 +21,8 @@ export interface Sum {
     counting: boolean;
     on: boolean;
     days: number;
+    /** Files of more bytes go for good at once. 0: every size is kept. */
+    largest: number;
 }
 export interface List extends Sum {
     items: Thing[];
@@ -31,6 +33,8 @@ export interface List extends Sum {
     answers: boolean;
     removing: number;
     room: number | null;
+    /** Things it holds at most. 0: no such limit. */
+    most: number;
 }
 export interface Back {
     back: string[];

@@ -20,4 +20,8 @@ return [
     'eggs_unknown' => 'No hay ningún egg llamado :name.',
     'backups' => 'Dejar la papelera fuera de las copias',
     'backups_help' => 'Se envía con cada copia como una línea más de archivos ignorados. El .pteroignore del servidor se lee, nunca se cambia.',
+    'count' => 'Máximo de elementos',
+    'count_help' => 'Por servidor. Si hay más, los más antiguos se eliminan para siempre, pero nunca antes de una hora desde que se borraron. 0: sin límite.',
+    'largest' => 'Archivo más grande que se guarda, en MiB',
+    'largest_help' => 'Un archivo mayor se borra definitivamente al momento. Vale para archivos sueltos, no para carpetas enteras. 0: cualquier tamaño.',
 ];

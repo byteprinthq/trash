@@ -39,6 +39,8 @@ return [
     'use_label' => 'Disco de este servidor',
     'use_note' => 'La papelera cuenta en el disco del servidor.',
     'room' => 'Guarda como mucho :size. Si hay más, primero se va lo más antiguo.',
+    'most' => 'Guarda como mucho :count elementos. Si hay más, primero se van los más antiguos.',
+    'largest' => 'Un archivo de más de :size no pasa por la papelera: se elimina para siempre.',
     'full' => 'El disco está casi lleno.',
     'full_text' => 'La papelera ocupa :size. Al vaciarla, ese espacio queda libre al momento.',
     'empty_title' => 'La papelera está vacía',
@@ -99,4 +101,8 @@ return [
     'log_found' => 'Encontrados en la carpeta de la papelera y añadidos a la lista: :count',
     'log_found_name' => 'Se encontró :name en la carpeta de la papelera y se añadió a la lista',
     'removing_kept' => 'La papelera todavía tiene cosas borradas. Ejecuta "php artisan trash:bring-back" para devolverlas a su sitio y vuelve a quitar la papelera.',
+    'of_server' => [
+        'keep' => 'Guardar los archivos borrados de este servidor',
+        'keep_help' => 'Desactivado: lo que se borre en este servidor desaparece al momento. Lo que ya está en la papelera se queda hasta que venza.',
+    ],
 ];

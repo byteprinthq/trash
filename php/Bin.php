@@ -30,16 +30,18 @@ final class Bin
 
     /**
      * @param  list<string>  $paths  clean paths outside the trash
+     * @param  int  $largest  files of more bytes than this are not kept; they come back with those that were not found. 0: every size
      * @return array{batches: list<string>, kept: int, unseen: list<string>}
      */
-    public function put(Server $server, array $paths, ?Authenticatable $user): array
+    public function put(Server $server, array $paths, ?Authenticatable $user, int $largest = 0): array
     {
         $files = $this->files($server);
         $done = ['batches' => [], 'kept' => 0, 'unseen' => []];
         foreach (collect(Place::outermost($paths))->groupBy(Place::parent(...), true) as $parent => $group) {
             $parent = (string) $parent;
             $here = $this->names($server, $parent) ?? [];
-            [$found, $unseen] = $group->partition(fn (string $path): bool => isset($here[Place::name($path)]));
+            [$found, $unseen] = $group->partition(fn (string $path): bool => isset($here[Place::name($path)])
+                && ($largest === 0 || $here[Place::name($path)]['directory'] || $here[Place::name($path)]['size'] <= $largest));
             $done['unseen'] = [...$done['unseen'], ...$unseen->values()->all()];
             if ($found->isEmpty()) {
                 continue;
@@ -369,12 +371,15 @@ final class Bin
         $now = Rules::planRoom($server);
         $room = Rules::room($server, $now === 0 || $then === 0 ? 0 : max($now, $then));
         $size = (int) $this->waiting($server)->sum('size');
+        $most = max(0, (int) Rules::get('count'));
+        $count = $this->waiting($server)->count();
         do {
             $items = $this->waiting($server)->limit(self::SOME)->get();
             // Oldest first: where one may stay, all after it may.
-            $due = $items->takeWhile(function (Item $item) use (&$size, $room, $old, $young): bool {
-                $due = ($old !== null && $item->binned_at < $old) || ($room !== null && $size > $room && $item->binned_at < $young);
+            $due = $items->takeWhile(function (Item $item) use (&$size, &$count, $room, $most, $old, $young): bool {
+                $due = ($old !== null && $item->binned_at < $old) || (($room !== null && $size > $room || $most > 0 && $count > $most) && $item->binned_at < $young);
                 $size -= $due ? (int) $item->size : 0;
+                $count -= $due ? 1 : 0;
 
                 return $due;
             });

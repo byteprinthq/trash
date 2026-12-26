@@ -14,7 +14,7 @@ export function useLast<T>(value: T | null): T | null {
 
 /** Bringing things back, from the page and from "Undo" alike: asks when a name is taken, says what came back and what did not. */
 export function useBack(uuid: string) {
-    const { t } = useWords();
+    const { t, dir } = useWords();
     const deletes = useServerPermission('file.delete');
     const [busy, setBusy] = useState(false);
     const [taken, setTaken] = useState<string[] | null>(null);
@@ -70,7 +70,7 @@ export function useBack(uuid: string) {
 
     const dialog = (
         <Dialog open={taken !== null} onClose={() => choose(null)} title={t('conflict')}>
-            <div className='trash-conflict trash:flex trash:flex-col trash:gap-4 trash:text-sm'>
+            <div dir={dir} className='trash-dialog trash-conflict trash:flex trash:flex-col trash:gap-4 trash:text-sm'>
                 <Names names={names ?? []} />
                 <p>{deletes ? t('conflict_text') : t('conflict_both')}</p>
             </div>

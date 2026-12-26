@@ -39,6 +39,8 @@ return [
     'use_label' => 'Disk of this server',
     'use_note' => 'The trash counts towards the disk of the server.',
     'room' => 'It holds at most :size. When there is more, the oldest things go first.',
+    'most' => 'It holds at most :count things. When there are more, the oldest go first.',
+    'largest' => 'A file larger than :size skips the trash: deleting it is for good.',
     'full' => 'The disk is nearly full.',
     'full_text' => 'The trash takes up :size. Emptying it frees that space at once.',
     'empty_title' => 'The trash is empty',
@@ -99,4 +101,8 @@ return [
     'log_found' => 'Found in the trash folder and put on the list: :count',
     'log_found_name' => 'Found :name in the trash folder and put it on the list',
     'removing_kept' => 'The trash still holds deleted things. Run "php artisan trash:bring-back" to move them back to their places, then remove Trash again.',
+    'of_server' => [
+        'keep' => 'Keep deleted files of this server',
+        'keep_help' => 'Off: what is deleted on this server is gone at once. What lies in its trash already stays until its time is up.',
+    ],
 ];

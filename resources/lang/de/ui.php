@@ -39,6 +39,8 @@ return [
     'use_label' => 'Speicher dieses Servers',
     'use_note' => 'Der Papierkorb zählt zum Speicher des Servers.',
     'room' => 'Er fasst höchstens :size. Wird es mehr, geht das Älteste zuerst.',
+    'most' => 'Er fasst höchstens :count Dinge. Werden es mehr, gehen die ältesten zuerst.',
+    'largest' => 'Eine Datei über :size kommt nicht in den Papierkorb: Sie wird sofort endgültig gelöscht.',
     'full' => 'Der Speicher ist fast voll.',
     'full_text' => 'Der Papierkorb belegt :size. Wenn du ihn leerst, ist der Platz sofort frei.',
     'empty_title' => 'Der Papierkorb ist leer',
@@ -99,4 +101,8 @@ return [
     'log_found' => 'Im Ordner des Papierkorbs gefunden und in die Liste aufgenommen: :count',
     'log_found_name' => ':name im Ordner des Papierkorbs gefunden und in die Liste aufgenommen',
     'removing_kept' => 'Im Papierkorb liegen noch gelöschte Dinge. Führe "php artisan trash:bring-back" aus, um sie an ihren Platz zurückzubringen, und entferne den Papierkorb dann erneut.',
+    'of_server' => [
+        'keep' => 'Gelöschte Dateien dieses Servers aufbewahren',
+        'keep_help' => 'Aus: Was auf diesem Server gelöscht wird, ist sofort weg. Was schon im Papierkorb liegt, bleibt bis zum Ablauf.',
+    ],
 ];

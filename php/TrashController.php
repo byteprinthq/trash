@@ -63,6 +63,8 @@ final readonly class TrashController
             'removing' => Item::query()->where('server_id', $server->id)->whereNotNull('removing_at')->count(),
             'days' => Rules::daysFor($server),
             'room' => Rules::room($server),
+            'most' => max(0, (int) Rules::get('count')),
+            'largest' => Rules::largest(),
             'on' => Rules::covers($server),
             ...$this->sum($server),
         ]);
@@ -83,7 +85,7 @@ final readonly class TrashController
     {
         $this->may($request, $server, 'ext.trash.view', 'file.read');
 
-        return new JsonResponse([...$this->sum($server), 'on' => Rules::covers($server), 'days' => Rules::daysFor($server)]);
+        return new JsonResponse([...$this->sum($server), 'on' => Rules::covers($server), 'days' => Rules::daysFor($server), 'largest' => Rules::largest()]);
     }
 
     public function text(Request $request, Server $server, int $item): JsonResponse

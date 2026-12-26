@@ -38,6 +38,8 @@ return [
     'use_label' => '此服务器的磁盘',
     'use_note' => '回收站会占用服务器的磁盘空间。',
     'room' => '最多保存 :size。超出时先删除最早的内容。',
+    'most' => '最多保存 :count 项。超出时先删除最早的内容。',
+    'largest' => '大于 :size 的文件不进回收站，删除后无法恢复。',
     'full' => '磁盘即将用满。',
     'full_text' => '回收站占用 :size，清空后会立即释放空间。',
     'empty_title' => '回收站是空的',
@@ -97,4 +99,8 @@ return [
     'log_found' => '在回收站文件夹中找到并加入列表：:count',
     'log_found_name' => '在回收站文件夹中找到 :name 并加入列表',
     'removing_kept' => '回收站里还有已删除的内容。运行 "php artisan trash:bring-back" 将它们放回原处，然后重新移除。',
+    'of_server' => [
+        'keep' => '保留此服务器已删除的文件',
+        'keep_help' => '关闭后，在此服务器删除的内容会立即消失。已在回收站中的内容保留到期满。',
+    ],
 ];
