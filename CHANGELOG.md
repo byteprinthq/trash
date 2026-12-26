@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+- Tidying up costs the panel little: the scheduler only puts one job into the queue, at minutes of its own, and only while a trash holds something. The job works in short turns and leaves a node that does not answer alone for half an hour, so a slow node holds up neither the scheduler nor the queue
+- A list that was lost is made again only for things that lay at most 100 folders deep. Deeper ones are still kept and brought back as before, as long as the list is there
+- With every trash empty the folders are no longer compared with the list once an hour; it starts again with the first thing that is deleted
+
 ## 1.1.0
 
 - The trash can be switched off for one server, on the page of that server in the admin area

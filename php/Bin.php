@@ -28,6 +28,33 @@ final class Bin
     /** Folders younger than this are not taken for forgotten ones: their list may still be in the making. */
     private const int SETTLED = 600;
 
+    /** After this moment nothing new is asked of a node. Null: as long as it takes. */
+    private ?float $deadline = null;
+
+    /**
+     * Does the work with a deadline: looking and removing then stop before the next request to a node.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $work
+     * @return T
+     */
+    public function until(float $deadline, Closure $work): mixed
+    {
+        $before = $this->deadline;
+        $this->deadline = $deadline;
+        try {
+            return $work();
+        } finally {
+            $this->deadline = $before;
+        }
+    }
+
+    private function late(): bool
+    {
+        return $this->deadline !== null && microtime(true) >= $this->deadline;
+    }
+
     /**
      * @param  list<string>  $paths  clean paths outside the trash
      * @param  int  $largest  files of more bytes than this are not kept; they come back with those that were not found. 0: every size
@@ -218,6 +245,9 @@ final class Bin
             $whole = false;
             try {
                 foreach ($parts as $items) {
+                    if ($this->late()) {
+                        break;
+                    }
                     if ($items->isNotEmpty()) {
                         $names = [...$names, ...$items->take(100 - count($names))->map(fn (Item $item): string => '/'.$item->path)->values()->all()];
                         $asked += $items->count();
@@ -246,11 +276,15 @@ final class Bin
         $staying = Item::query()->where('server_id', $server->id)->whereNull('removing_at')->whereIn('batch', $items->pluck('batch')->unique())->pluck('batch')->flip();
         $where = $items->groupBy(fn (Item $item): string => $staying->has($item->batch) ? $item->place() : Place::FOLDER.'/'.$item->batch);
         foreach ($where->chunk(100) as $some) {
+            // What is marked and not reached now is the first thing the next turn takes.
+            if ($this->late()) {
+                break;
+            }
             $here = $some->flatten(1)->pluck('id');
             try {
                 $files->deleteFiles('/', $some->keys()->map(strval(...))->all());
             } catch (DaemonConnectionException $problem) {
-                if ($problem->getStatusCode() === 504 && $this->answers($server)) {
+                if ($problem->getStatusCode() === 504 && ($this->late() || $this->answers($server))) {
                     // Still at it. The schedule asks again and strikes them off the list.
                     continue;
                 }
@@ -305,8 +339,23 @@ final class Bin
         });
         // Two people who open the page at once must not take a folder in twice.
         if ($new !== [] && Cache::add("trash:look:$server->id", true, 30)) {
-            foreach (array_slice($new, 0, 50) as $batch) {
-                rescue(fn () => $this->takeIn($server, $files, (string) $batch), report: false);
+            try {
+                foreach (array_slice($new, 0, 50) as $batch) {
+                    try {
+                        $this->takeIn($server, $files, (string) $batch);
+                    } catch (OutOfTime $late) {
+                        throw $late;
+                    } catch (DaemonConnectionException $problem) {
+                        if ($problem->getStatusCode() === 504) {
+                            return false;
+                        }
+                    } catch (\Throwable) {
+                        // This one folder cannot be taken in; the others still can.
+                    }
+                }
+            } catch (OutOfTime $late) {
+                Cache::forget("trash:look:$server->id");
+                throw $late;
             }
         }
 
@@ -398,7 +447,7 @@ final class Bin
     {
         $used = Item::query()->where('server_id', $server->id)->whereIn('batch', $batches)->pluck('batch')->flip();
         $empty = array_values(array_filter($batches, fn (string $batch): bool => ! $used->has($batch) && $this->isEmpty($server, Place::FOLDER.'/'.$batch)));
-        if ($empty !== []) {
+        if ($empty !== [] && ! $this->late()) {
             rescue(fn () => $files->deleteFiles('/', array_map(fn (string $batch): string => Place::FOLDER.'/'.$batch, $empty)), report: false);
         }
     }
@@ -454,6 +503,9 @@ final class Bin
      */
     private function names(Server $server, string $folder, bool $sure = true): ?array
     {
+        if ($this->late()) {
+            throw new OutOfTime;
+        }
         if (! $sure && $folder !== '' && ! ($this->names($server, Place::parent($folder), false)[Place::name($folder)]['directory'] ?? false)) {
             return null;
         }

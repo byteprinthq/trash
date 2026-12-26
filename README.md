@@ -119,7 +119,7 @@ Admin, Extensions, Trash.
 
 The trash can also be switched off for one server, on the page of that server in the admin area.
 
-Cleaning runs every ten minutes. Over the limit the oldest things go first, but never what was deleted within the last hour, so a slip can always be undone.
+Cleaning runs every ten minutes as one short job in the queue of the panel, and only while a trash holds something; what a turn does not finish the next one does. Over the limit the oldest things go first, but never what was deleted within the last hour, so a slip can always be undone.
 
 ## With Plans
 
@@ -155,8 +155,8 @@ The file manager does not show the folder, and refuses its path to everybody, ad
 copying, packing, unpacking, pulling and permissions. The way in is the page of the trash, with its rights. An archive of the whole server is made without it.
 
 The list (names, sizes, who) is a table of the panel. When it does not fit the folder any more, for example after files were moved by hand, the
-scheduler corrects it within about an hour; until then bringing back such a thing says that it is no longer there. If the list is lost it is made again from the folder
-names, and only who deleted a thing is then unknown. Opening the page changes neither the list nor a file.
+scheduler corrects it within about an hour, as long as some trash of the panel holds something; until then bringing back such a thing says that it is no longer there. If the list is lost it is made again from the folder
+names, as soon as something is deleted again anywhere, and only who deleted a thing is then unknown; things that lay more than 100 folders deep are not found that way. Opening the page changes neither the list nor a file.
 
 **Backups.** With each backup the line `/.trash/` is added to its ignored files. Wings reads a server's `.pteroignore` only when a backup has no list of its
 own, so its lines are read and sent along. The file itself is never changed. When Wings would refuse the longer list (more than 256 lines or 32 KiB), the backup

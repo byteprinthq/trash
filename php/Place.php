@@ -9,6 +9,12 @@ final class Place
 {
     public const string FOLDER = '.trash';
 
+    /**
+     * The list is made again from the folder names only down to this many folders. The name of a folder can be written by whoever uses
+     * the server, and each level is a request to the node.
+     */
+    public const int DEEPEST = 100;
+
     /** A path from the server's own root, without a slash in front. '' is the root itself. Joined the way the node does it. */
     public static function clean(string ...$parts): string
     {
@@ -86,7 +92,8 @@ final class Place
         }
         $time = \DateTimeImmutable::createFromFormat('!Ymd-His', $found[1], new \DateTimeZone('UTC'));
 
-        return $time === false ? null : ['time' => $time->getTimestamp(), 'depth' => (int) $found[2]];
+        // A moment that does not exist, such as a thirteenth month, is not one the extension wrote.
+        return $time === false || $time->format('Ymd-His') !== $found[1] || (int) $found[2] > self::DEEPEST ? null : ['time' => $time->getTimestamp(), 'depth' => (int) $found[2]];
     }
 
     /**

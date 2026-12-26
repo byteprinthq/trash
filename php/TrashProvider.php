@@ -55,7 +55,11 @@ final class TrashProvider extends ExtensionProvider
             rescue(fn () => $this->app->make('migrator')->reset([$this->extensionPath('database', 'migrations')]));
         });
         $this->registerCommands([CleanCommand::class, BringBackCommand::class]);
-        $this->registerSchedule(fn (Schedule $schedule) => $schedule->command('trash:clean')->everyTenMinutes()->when(CleanCommand::waits(...))->withoutOverlapping(10)->runInBackground());
+        // The scheduler only puts one job into the queue, every ten minutes, at minutes of its own: tidying asks nodes, and the schedules
+        // of all servers wait for whatever runs inside the scheduler.
+        $this->registerSchedule(fn (Schedule $schedule) => $schedule->call(function (): void {
+            TidyJob::dispatch();
+        })->name('trash:clean')->cron('7-59/10 * * * *')->when(CleanCommand::waits(...)));
 
         $this->wrapAction(DeletesFiles::class, fn (DeletesFiles $inner): DeletesFiles => new DeletesIntoTrash($inner, $this->app->make(Bin::class), $this->app->make(Choice::class)));
         foreach (Door::ACTIONS as $action => $closed) {
