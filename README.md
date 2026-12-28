@@ -2,7 +2,7 @@
 
 Files deleted in the panel wait in a trash for a while and can be brought back.
 
-Made by [Zrzur](https://zrzur.com), part of [Byteprint](https://github.com/byteprinthq): extensions and a new look for Pterodactyl v2.
+Made by [Zrzur](https://zrzur.com), part of [Bloxent](https://github.com/bloxent): extensions and a new look for Pterodactyl v2.
 
 ![The trash of a server](art/page.webp)
 
@@ -98,15 +98,15 @@ Seven languages: English, Arabic, German, French, Spanish, Russian, Chinese. The
 
 You need Pterodactyl v2.
 
-**In the panel.** Download the `.pteroext` file of the [newest release](https://github.com/byteprinthq/trash/releases/latest). In the admin area open **Extensions**, press **Install**,
+**In the panel.** Download the `.pteroext` file of the [newest release](https://github.com/bloxent/trash/releases/latest). In the admin area open **Extensions**, press **Install**,
 choose the file and tick **Enable after install**. For an update do the same with the newer file; the panel asks before it replaces the old one.
 
-**With one press.** Our free page [Byteprint](https://github.com/byteprinthq/byteprint#install) in the admin area lists all our extensions, installs and updates them, and goes back when
+**With one press.** Our page [Bloxent](https://github.com/bloxent/bloxent#install) in the admin area lists all our extensions, installs and updates them, and goes back when
 you do not like a version. You bring it into the panel once.
 
-**With one line.** [byp](https://github.com/byteprinthq/byteprint) is our free tool for the machine the panel runs on. It installs, updates and takes back:
+**With one line.** [blx](https://github.com/bloxent/bloxent) is our tool for the machine the panel runs on. It installs, updates and takes back:
 
-    byp install https://github.com/byteprinthq/trash
+    blx install https://github.com/bloxent/trash
 
 The panel's queue worker and its scheduler (cron) have to run, as Pterodactyl asks for anyway.
 
@@ -195,7 +195,7 @@ Nothing. The extension talks to your own nodes only.
 While something is still in a trash, the removal is refused and names the command below. To bring everything back, run this where the panel is installed:
 
     php artisan trash:bring-back
-    byp remove trash
+    blx remove trash
 
 It switches the trash off, moves everything on every server back to its old place (next to what is there now, never over it), removes the empty `.trash` folders and
 names what it could not move. With `--server=<id>` it empties the trash of one server this way and leaves everything else as it is.
@@ -204,13 +204,13 @@ With nothing left in any trash, the table goes with the extension.
 
 ## Build it yourself
 
-    byp dev
+    blx dev
 
 Tests: `php tests/place.php` needs nothing. `tests/panel.php` runs inside a test panel with a real node and makes a server of its own; its first lines say how. Not on a panel people use: it runs the cleaner with tiny limits, and stops at once when a server has something in its trash.
 
 ## Made by Zrzur
 
-This is part of [Byteprint](https://github.com/byteprinthq), a volunteer project by [Zrzur](https://zrzur.com), the open-source group chat for friends and communities.
+This is part of [Bloxent](https://github.com/bloxent), a volunteer project by [Zrzur](https://zrzur.com), the open-source group chat for friends and communities.
 Questions and wishes: the issues here, or the [Zrzur server](https://zrzur.cc/zrzur).
 
 ## Licence
@@ -224,3 +224,5 @@ Questions and wishes: the issues here, or the [Zrzur server](https://zrzur.cc/zr
 - Parts that came from others keep their own licence. They are named in the file.
 
 The source is open to read; it is not "open source" in the sense of the Open Source Initiative, because of the third point.
+
+The line "Bloxent by Zrzur" has to stay visible. Where it is removed or hidden, the extensions of Bloxent stop until it is back. The panel, its servers and its files are not touched, and nothing is sent to us. Other changes to the code are allowed as the license says.

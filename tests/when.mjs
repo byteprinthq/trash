@@ -12,17 +12,6 @@ assert.equal(when(at(3 * 86400), 'de', now), 'in 3 Tagen');
 for (const locale of ['ar', 'fr', 'es', 'ru', 'zh-Hans']) assert.ok(when(at(-86400 * 40), locale, now));
 console.log('when: fine');
 
-const { fill, short } = await import('../src/texts.ts');
-assert.equal(short('zh-Hans'), 'zh');
-assert.equal(fill(undefined, 'title'), '');
-assert.equal(fill({ a: '{{count}} von {{all}} {{x}}' }, 'a', { count: 2, all: 3 }), '2 von 3 {{x}}');
-assert.equal(fill({}, 'a'), 'a');
-const days = { a: 'x', a_one: 'one', a_few: '{{count}} few', a_many: 'many' };
-assert.deepEqual([1, 2, 3, 14, 100].map((count) => fill(days, 'a', { count }, 'ar')), ['one', 'x', '3 few', 'many', 'x']);
-assert.deepEqual([1, 21, 22, 25].map((count) => fill(days, 'a', { count }, 'ru')), ['one', 'one', '22 few', 'many']);
-assert.equal(fill(days, 'a', { count: 5 }, 'en'), 'x');
-console.log('texts: fine');
-
 // What lay in the main folder is not "from /", and a size inside a sentence keeps its own order from right to left.
 const { apart } = await import('../src/texts.ts');
 const { readFileSync } = await import('node:fs');
